@@ -1,6 +1,7 @@
 # CampusStore
 
 A simple campus essentials browsing app made with Expo and React Native for my RN assignments.
+Students can browse stationery, snacks, study gear, bottles and room essentials. It is only for browsing, there is no cart or checkout.
 
 ## How to run
 
@@ -10,6 +11,76 @@ npx expo start
 ```
 
 Then scan the QR code with Expo Go app.
+
+## Navigation flow
+
+```
+Root Stack (src/app/_layout.tsx)
+  (tabs)
+    Home      -> tap a category card -> /category/[id]
+    Explore
+  category/[id]  -> shows products of that category, back button goes to Home
+```
+
+## Folder tree
+
+```
+src/
+  app/
+    _layout.tsx
+    (tabs)/
+      _layout.tsx
+      index.tsx
+      explore.tsx
+    category/
+      [id].tsx
+  components/
+    CategoryCard.tsx
+    ProductCard.tsx
+  data/
+    categories.ts
+    products.ts
+```
+
+## TypeScript models
+
+```ts
+type Category = {
+  id: string;
+  name: string;
+  image: string;
+};
+
+type Product = {
+  id: string;
+  categoryId: string; // same as Category id
+  name: string;
+  price: number;
+  quantity: string;
+  image: string;
+};
+```
+
+## Test scenarios
+
+| What I tested | Expected result |
+| --- | --- |
+| Open app | Home shows header, search box and category grid |
+| Type in search | "Searching for: ..." text shows and Clear button comes |
+| Press Clear | Input becomes empty, preview and Clear button hide |
+| Tap Stationery | Opens Stationery screen with only stationery products |
+| Tap ADD on a product | Alert with that product name, cart is coming soon |
+| Tap Lab Supplies | Valid category with 0 products, shows "No products yet" |
+| Open /category/999 | Shows "Category not found" screen, no crash |
+| Press back | Goes back to Home, tabs still there |
+| Switch to Explore tab | Explore screen opens |
+
+## Screenshots
+
+Add screenshots in a screenshots folder:
+
+- screenshots/home.png
+- screenshots/category.png
 
 ## Assignment 1
 
@@ -49,3 +120,13 @@ Then scan the QR code with Expo Go app.
 - category screen uses products.filter to show only that category's products (ScrollView + map)
 - ADD shows an alert with the product name saying cart is coming soon, there is no real cart
 - unknown category still shows "Category not found"
+
+## Assignment 5
+
+- replaced ScrollView + map with FlatList (data, renderItem, keyExtractor, numColumns 2)
+- used columnWrapperStyle so two cards come in one row
+- title and item count are in ListHeaderComponent
+- added Lab Supplies category with no products to test ListEmptyComponent
+- empty category and wrong id now show different screens
+- ADD still only shows the alert
+- everything from assignment 1 to 4 still works

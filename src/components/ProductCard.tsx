@@ -33,23 +33,25 @@ export default function ProductCard({ product, onAdd }: Props) {
 
 const styles = StyleSheet.create({
   card: {
+    flex: 1,
+    maxWidth: '48%',
     backgroundColor: '#ffffff',
     borderRadius: 12,
-    marginBottom: 12,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#ece6da',
   },
   image: {
     width: '100%',
-    height: 140,
+    height: 110,
     backgroundColor: '#e8e2d6',
   },
   info: {
     padding: 10,
   },
   name: {
-    fontSize: 15,
+    fontSize: 14,
+    minHeight: 38,
     fontWeight: '600',
     color: '#1f1f1f',
   },
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#1f4e3d',
     borderRadius: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 10,
     paddingVertical: 5,
   },
   pressed: {
