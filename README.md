@@ -39,3 +39,13 @@ Then scan the QR code with Expo Go app.
 - category screen reads id with useLocalSearchParams and finds the category
 - header title uses category?.name ?? 'Category'
 - wrong id like /category/999 shows "Category not found" and does not crash
+
+## Assignment 4
+
+- made src/data/products.ts with Product type and 10 products (2 in each category)
+- each product has categoryId which links it to a category
+- made ProductCard component with product and onAdd props
+- card shows image, name (max 2 lines), quantity, price in ₹ and an ADD button
+- category screen uses products.filter to show only that category's products (ScrollView + map)
+- ADD shows an alert with the product name saying cart is coming soon, there is no real cart
+- unknown category still shows "Category not found"
