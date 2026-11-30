@@ -29,3 +29,13 @@ Then scan the QR code with Expo Go app.
 - made CategoryCard component that takes category and onPress
 - home screen uses categories.map to show a 2 column grid with flexWrap
 - tapping a card shows an alert with the category name
+
+## Assignment 3
+
+- root layout (src/app/_layout.tsx) is now a Stack
+- tabs moved into src/app/(tabs)/_layout.tsx, Home and Explore are still there
+- made one dynamic screen src/app/category/[id].tsx for all categories
+- home uses router.push with the category id instead of the alert
+- category screen reads id with useLocalSearchParams and finds the category
+- header title uses category?.name ?? 'Category'
+- wrong id like /category/999 shows "Category not found" and does not crash

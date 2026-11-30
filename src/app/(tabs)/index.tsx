@@ -1,16 +1,18 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import CategoryCard from '../components/CategoryCard';
-import { categories, Category } from '../data/categories';
+import CategoryCard from '../../components/CategoryCard';
+import { categories, Category } from '../../data/categories';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
+  const router = useRouter();
 
-  // for now only show alert, navigation will come later
+  // open the category detail screen with the id
   const handleCategoryPress = (category: Category) => {
-    Alert.alert('Category selected', 'You tapped on ' + category.name);
+    router.push({ pathname: '/category/[id]', params: { id: category.id } });
   };
 
   return (
