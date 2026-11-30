@@ -19,3 +19,13 @@ Then scan the QR code with Expo Go app.
 - added Shop by Category section inside ScrollView
 - all styles are in StyleSheet.create
 - used SafeAreaView so content does not go under the notch
+
+## Assignment 2
+
+- search input is now controlled using useState (searchQuery)
+- clear button shows only when something is typed
+- shows "Searching for: ..." text when input is not empty (no filtering yet)
+- made src/data/categories.ts with Category type and 5 categories
+- made CategoryCard component that takes category and onPress
+- home screen uses categories.map to show a 2 column grid with flexWrap
+- tapping a card shows an alert with the category name

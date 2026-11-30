@@ -1,7 +1,18 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '../components/CategoryCard';
+import { categories, Category } from '../data/categories';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // for now only show alert, navigation will come later
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert('Category selected', 'You tapped on ' + category.name);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container}>
@@ -16,12 +27,29 @@ export default function HomeScreen() {
           <Text style={styles.tagline}>Ready for your next class?</Text>
         </View>
 
-        {/* search box, not working yet */}
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search pens, notebooks, maggi, bottles..."
-          placeholderTextColor="#8a8a8a"
-        />
+        {/* search box */}
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search pens, notebooks, maggi, bottles..."
+            placeholderTextColor="#8a8a8a"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={styles.clearButton}
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
+
+        {searchQuery.trim() !== '' && (
+          <Text style={styles.searchPreview}>Searching for: {searchQuery.trim()}</Text>
+        )}
 
         {/* category section */}
         <View style={styles.section}>
@@ -30,6 +58,12 @@ export default function HomeScreen() {
             Everything you need for hostel life and lectures in one place. Pick a category
             to see stationery, snacks, study gear, bottles and room stuff.
           </Text>
+
+          <View style={styles.grid}>
+            {categories.map((category) => (
+              <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+            ))}
+          </View>
         </View>
 
         <View style={styles.infoBox}>
@@ -83,7 +117,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginTop: 8,
   },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
   searchInput: {
+    flex: 1,
     backgroundColor: '#ffffff',
     borderWidth: 1,
     borderColor: '#d6d0c4',
@@ -92,9 +132,26 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 15,
     color: '#1f1f1f',
-    marginBottom: 20,
+  },
+  clearButton: {
+    marginLeft: 8,
+    backgroundColor: '#1f4e3d',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  clearText: {
+    color: '#ffffff',
+    fontWeight: '600',
+  },
+  searchPreview: {
+    fontSize: 14,
+    color: '#1f4e3d',
+    fontStyle: 'italic',
+    marginBottom: 8,
   },
   section: {
+    marginTop: 12,
     marginBottom: 20,
   },
   sectionTitle: {
@@ -107,6 +164,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#444444',
     lineHeight: 20,
+    marginBottom: 12,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   infoBox: {
     backgroundColor: '#ffffff',
