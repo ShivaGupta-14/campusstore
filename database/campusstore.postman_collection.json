@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "CampusStore API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "All categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/category?select=*"
+        }
+      }
+    },
+    {
+      "name": "All products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=*"
+        }
+      }
+    },
+    {
+      "name": "Products of one category",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=*&category_id=eq.2"
+        }
+      }
+    },
+    {
+      "name": "Products under 100 sorted by price",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=*&price=lt.100&order=price.asc"
+        }
+      }
+    },
+    {
+      "name": "Try to change price (should fail)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{SUPABASE_PUBLISHABLE_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?id=eq.4"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\": 120}"
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "SUPABASE_URL",
+      "value": ""
+    },
+    {
+      "key": "SUPABASE_PUBLISHABLE_KEY",
+      "value": ""
+    }
+  ]
+}

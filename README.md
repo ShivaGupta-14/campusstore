@@ -188,3 +188,50 @@ Screenshots of the errors: screenshots/sql/constraint-negative-price.png, constr
 My category ids start from 2 and product ids from 4, because the constraint tests that failed still used up some identity numbers. That is why the app never assumes ids.
 
 Screenshots of the query results are in screenshots/sql.
+
+## Assignment 8
+
+- permissions and policies are in database/permissions.sql
+- anon and authenticated roles only have SELECT on category and products, no INSERT, UPDATE or DELETE
+- RLS is on, categories can be read by anyone, products only if is_available is true
+- tested the API in Postman with my publishable key in the apikey header
+- Postman collection is in database/campusstore.postman_collection.json, the url and key are left empty
+
+### Which key goes where
+
+- Project URL and publishable key are ok in the app. The publishable key only says which project to talk to, what it can do is decided by grants and RLS.
+- The database password and the secret (service role) key should never be in the app, because they skip RLS and can change or delete anything. Anyone can open the app bundle and read the keys inside.
+
+### Exposure vs grants vs RLS
+
+- Table exposure: is the table visible in the Data API at all
+- Grants: which operations a role can do on the table (SELECT, INSERT, UPDATE, DELETE)
+- RLS policies: which rows the role can see for that operation
+
+So for a guest, the table is exposed, it only has SELECT grant, and RLS shows all categories and only the available products.
+
+### Postman requests
+
+All requests use `{{SUPABASE_URL}}` and header `apikey: {{SUPABASE_PUBLISHABLE_KEY}}`.
+
+| Request | Expected |
+| --- | --- |
+| GET /rest/v1/category?select=* | 200, all categories |
+| GET /rest/v1/products?select=* | 200, all available products |
+| GET /rest/v1/products?select=*&category_id=eq.2 | 200, only Stationery products |
+| GET /rest/v1/products?select=*&price=lt.100&order=price.asc | 200, cheap products sorted by price |
+| PATCH /rest/v1/products?id=eq.4 with body {"price": 120} | denied (401/403), price stays same |
+
+Screenshot of the privilege check (read true, insert/update/delete false) is screenshots/sql/permissions-check.png.
+
+I also set is_available to false for one product in Table Editor, it did not come in the GET products request, then I set it back to true.
+
+Screenshots of the requests are in screenshots/postman:
+
+- get-all-categories.png, get-all-products.png, get-stationery-products.png, get-under-100-sorted.png (all 200 OK)
+- patch-price-denied.png (401 Unauthorized, "permission denied for table products")
+- table-price-unchanged.png (Colour Pencils is still 120 after the PATCH)
+- hidden-product-missing.png and hidden-product-list-end.png (Sticky Notes set to is_available false, id 7 is not in the list)
+- product-restored.png (set back to true, id 7 comes back)
+
+Data API exposure: the GET requests return 200 with my rows, so category and products are exposed in the public schema.
