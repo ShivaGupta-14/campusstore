@@ -130,3 +130,32 @@ Add screenshots in a screenshots folder:
 - empty category and wrong id now show different screens
 - ADD still only shows the alert
 - everything from assignment 1 to 4 still works
+
+## Assignment 6
+
+- made my own Supabase project for CampusStore
+- schema is in database/schema.sql (tables category and products)
+- category: id (identity, primary key), name (unique, not null), image, created_at
+- products: id, name, category_id, quantity, price, image, stock, is_available, created_at
+- price is numeric and has CHECK (price >= 0), stock also cant be negative
+- RLS is turned on for both tables, no write policies
+- the app still uses the local arrays for now
+
+### Relationship
+
+One category has many products. Each product has one category_id which points to category.id (foreign key).
+So the relation is one to many.
+
+```
+category (1) -------- (many) products
+   id   <-------------  category_id
+```
+
+ON DELETE RESTRICT means I cant delete a category if it still has products, so no product is left without a category.
+ON UPDATE CASCADE means if a category id changes, the products also get the new id.
+
+### Constraint tests
+
+The test inserts are in database/constraint_tests.sql. Negative price, wrong category_id and null name all give an error.
+
+Screenshots of the errors: screenshots/sql/constraint-negative-price.png, constraint-wrong-category.png and constraint-null-name.png
