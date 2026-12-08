@@ -11,7 +11,7 @@ export type Product = {
 export const products: Product[] = [
   {
     id: 'p1',
-    categoryId: '1',
+    categoryId: '2',
     name: 'Colour Pencils Set',
     price: 120,
     quantity: '12 pencils',
@@ -19,7 +19,7 @@ export const products: Product[] = [
   },
   {
     id: 'p2',
-    categoryId: '1',
+    categoryId: '2',
     name: 'Spiral Notebook A4 Ruled',
     price: 85,
     quantity: '200 pages',
@@ -27,7 +27,7 @@ export const products: Product[] = [
   },
   {
     id: 'p3',
-    categoryId: '2',
+    categoryId: '3',
     name: 'Chocolate Bars Combo',
     price: 150,
     quantity: 'Pack of 5',
@@ -35,7 +35,7 @@ export const products: Product[] = [
   },
   {
     id: 'p4',
-    categoryId: '2',
+    categoryId: '3',
     name: 'Baked Masala Chips',
     price: 40,
     quantity: '90 g',
@@ -43,7 +43,7 @@ export const products: Product[] = [
   },
   {
     id: 'p5',
-    categoryId: '3',
+    categoryId: '4',
     name: 'Wired Headphones for Online Lectures',
     price: 699,
     quantity: '1 piece',
@@ -51,7 +51,7 @@ export const products: Product[] = [
   },
   {
     id: 'p6',
-    categoryId: '3',
+    categoryId: '4',
     name: 'Backlit Keyboard',
     price: 1199,
     quantity: '1 piece',
@@ -59,7 +59,7 @@ export const products: Product[] = [
   },
   {
     id: 'p7',
-    categoryId: '4',
+    categoryId: '5',
     name: 'Steel Insulated Bottle',
     price: 449,
     quantity: '750 ml',
@@ -67,7 +67,7 @@ export const products: Product[] = [
   },
   {
     id: 'p8',
-    categoryId: '4',
+    categoryId: '5',
     name: 'Mineral Water Bottle',
     price: 20,
     quantity: '1 litre',
@@ -75,7 +75,7 @@ export const products: Product[] = [
   },
   {
     id: 'p9',
-    categoryId: '5',
+    categoryId: '6',
     name: 'Study Table Lamp',
     price: 549,
     quantity: '1 piece',
@@ -83,7 +83,7 @@ export const products: Product[] = [
   },
   {
     id: 'p10',
-    categoryId: '5',
+    categoryId: '6',
     name: 'Soft Hostel Pillow',
     price: 299,
     quantity: '1 piece',

@@ -235,3 +235,25 @@ Screenshots of the requests are in screenshots/postman:
 - product-restored.png (set back to true, id 7 comes back)
 
 Data API exposure: the GET requests return 200 with my rows, so category and products are exposed in the public schema.
+
+## Assignment 9
+
+- installed @supabase/supabase-js
+- supabase client is in utils/supabase.ts, it reads EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY
+- .env.example has empty values, the real .env is in .gitignore
+- if the .env values are missing the app shows an error message and does not crash
+- Category type moved to src/types/category.ts
+- Home now loads categories from Supabase with useEffect and useState
+- category id from the database is a number so I change it to a string for the route
+- Home shows loading, error and "no categories" states
+- search preview, clear button, tabs and navigation still work
+
+### Setup
+
+1. Copy .env.example to .env
+2. Fill in your Supabase project URL and publishable key
+3. Run `npx expo start -c`
+
+### Known limitation
+
+The category screen still uses the local arrays in src/data for now. The local ids are the same as the ids in my Supabase table (Stationery 2 to Lab Supplies 7) so navigation still works. This will be changed in assignment 10.
