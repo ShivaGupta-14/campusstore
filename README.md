@@ -159,3 +159,32 @@ ON UPDATE CASCADE means if a category id changes, the products also get the new 
 The test inserts are in database/constraint_tests.sql. Negative price, wrong category_id and null name all give an error.
 
 Screenshots of the errors: screenshots/sql/constraint-negative-price.png, constraint-wrong-category.png and constraint-null-name.png
+
+## Assignment 7
+
+- seed data is in database/seed.sql (5 categories and 15 products)
+- products get their category id from the category name using JOIN, I didnt hardcode ids
+- product count per category: Stationery 4, Snacks 3, Study Gear 3, Bottles 2, Room Essentials 3
+- Snacks, Study Gear and Room Essentials have odd counts (3) for testing the grid later
+- I added Lab Supplies by hand in Table Editor (manual insert), it has 0 products
+- some images are placehold.co placeholders for now (Gel Pens, Sticky Notes, Cup Noodles, Calculator)
+- practice queries are in database/queries.sql (filter, search, sort, join, count, update)
+- the update query changes the image of only Backlit Keyboard using WHERE
+
+### Query results
+
+| Query | Result |
+| --- | --- |
+| Count categories | 6 (5 from seed + Lab Supplies added by hand) |
+| Count products | 15 |
+| Products of Stationery | 4 rows |
+| Products under ₹100 | 6 rows (Notebook, Gel Pens, Sticky Notes, Chips, Cup Noodles, Water Bottle) |
+| Sort by price | Mineral Water Bottle ₹20 first, Backlit Keyboard ₹1199 last |
+| Search "bottle" | 2 rows (Steel Insulated Bottle, Mineral Water Bottle) |
+| Join with category name | 15 rows with category name |
+| Products per category | Stationery 4, Snacks 3, Study Gear 3, Bottles 2, Room Essentials 3, Lab Supplies 0 |
+| Update Backlit Keyboard image | 1 row changed (id 12), checked with SELECT after |
+
+My category ids start from 2 and product ids from 4, because the constraint tests that failed still used up some identity numbers. That is why the app never assumes ids.
+
+Screenshots of the query results are in screenshots/sql.
