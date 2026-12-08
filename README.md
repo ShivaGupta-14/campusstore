@@ -2,15 +2,40 @@
 
 A simple campus essentials browsing app made with Expo and React Native for my RN assignments.
 Students can browse stationery, snacks, study gear, bottles and room essentials. It is only for browsing, there is no cart or checkout.
+All categories and products come from my Supabase database.
 
-## How to run
+## Setup
+
+1. Make a Supabase project and run the files in database/ in this order in SQL Editor:
+   schema.sql, seed.sql, permissions.sql
+2. Add Lab Supplies category by hand in Table Editor (it is used to test an empty category)
+3. Copy .env.example to .env and fill it:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+EXPO_PUBLIC_SUPABASE_KEY=your_publishable_key
+```
+
+4. Run the app
 
 ```
 npm install
-npx expo start
+npx expo start -c
 ```
 
 Then scan the QR code with Expo Go app.
+
+## Architecture
+
+```
+Expo app  --(supabase-js, publishable key)-->  Supabase Data API  -->  PostgreSQL
+                                                (grants + RLS)          category, products
+```
+
+- utils/supabase.ts makes the client from the .env values
+- Home loads all categories
+- Category screen loads one category (maybeSingle) and its products (eq category_id) together with Promise.all
+- The app only reads data, it never writes to the database
 
 ## Navigation flow
 
@@ -25,6 +50,13 @@ Root Stack (src/app/_layout.tsx)
 ## Folder tree
 
 ```
+database/
+  schema.sql
+  seed.sql
+  queries.sql
+  permissions.sql
+utils/
+  supabase.ts
 src/
   app/
     _layout.tsx
@@ -37,10 +69,21 @@ src/
   components/
     CategoryCard.tsx
     ProductCard.tsx
-  data/
-    categories.ts
-    products.ts
+  types/
+    category.ts
+    product.ts
+.env.example
 ```
+
+## Database
+
+```
+category (1) -------- (many) products
+   id   <-------------  category_id
+```
+
+- category: id, name, image, created_at
+- products: id, name, category_id, quantity, price, image, stock, is_available, created_at
 
 ## TypeScript models
 
@@ -53,34 +96,62 @@ type Category = {
 
 type Product = {
   id: string;
-  categoryId: string; // same as Category id
   name: string;
-  price: number;
-  quantity: string;
   image: string;
+  category_id: string; // same as Category id
+  quantity: string;
+  price: number;
 };
 ```
+
+Ids are numbers in the database, I change them to strings in the app because route params are strings. Price is changed with Number() because numeric can come back as a string.
+
+## Security
+
+- Only the project URL and publishable key are in the app (.env, not committed)
+- anon and authenticated can only SELECT, no insert, update or delete
+- RLS is on, products with is_available false are hidden
+- The secret key and database password are never used in the app
 
 ## Test scenarios
 
 | What I tested | Expected result |
 | --- | --- |
-| Open app | Home shows header, search box and category grid |
+| Open app | Home shows header, search box and categories from Supabase |
+| No .env file | Home shows "Supabase is not set up" message, no crash |
 | Type in search | "Searching for: ..." text shows and Clear button comes |
 | Press Clear | Input becomes empty, preview and Clear button hide |
-| Tap Stationery | Opens Stationery screen with only stationery products |
+| Tap Stationery | Shows the 4 stationery products from the database |
+| Tap Snacks (3 products) | Last card is same width as the others |
 | Tap ADD on a product | Alert with that product name, cart is coming soon |
 | Tap Lab Supplies | Valid category with 0 products, shows "No products yet" |
-| Open /category/999 | Shows "Category not found" screen, no crash |
-| Press back | Goes back to Home, tabs still there |
-| Switch to Explore tab | Explore screen opens |
+| Open /category/999 | Shows "Category not found", no crash |
+| Turn off wifi and open a category | Shows "Something went wrong" error |
+| Change a product price in Supabase and open the category again | New price shows |
+| Add a new product in Supabase and open the category again | New product shows |
+| Press back / switch tabs | Goes back to Home, tabs still work |
+
+## Known limitations
+
+- Images come from unsplash and placehold.co, if the network is slow or the link breaks the image box stays empty
+- Data only loads when the screen opens, there is no pull to refresh
 
 ## Screenshots
 
-Add screenshots in a screenshots folder:
+App (screenshots/app):
 
-- screenshots/home.png
-- screenshots/category.png
+| Screen | File |
+| --- | --- |
+| Home with categories from Supabase | home.jpg |
+| Search preview and Clear button | search-preview.jpg |
+| Stationery, 4 products in 2 columns | stationery.jpg |
+| Snacks, 3 products, last card not stretched | snacks-before-price-change.jpg |
+| Chips price changed to 45 in Supabase, app shows new price | snacks-after-price-change.jpg |
+| ADD alert | add-alert.jpg |
+| Lab Supplies, valid empty category | lab-supplies-empty.jpg |
+| Explore tab | explore-tab.jpg |
+
+Database and API evidence is in screenshots/sql and screenshots/postman.
 
 ## Assignment 1
 
@@ -257,3 +328,14 @@ Data API exposure: the GET requests return 200 with my rows, so category and pro
 ### Known limitation
 
 The category screen still uses the local arrays in src/data for now. The local ids are the same as the ids in my Supabase table (Stationery 2 to Lab Supplies 7) so navigation still works. This will be changed in assignment 10.
+
+## Assignment 10
+
+- Product type moved to src/types/product.ts, categoryId changed to category_id
+- category screen now loads data from Supabase using the id from the route
+- uses maybeSingle for the category and eq('category_id', id) for products, both inside Promise.all
+- useEffect has [id] so it loads again when the category changes, old data is cleared first
+- shows different screens for loading, error, category not found and empty category
+- if a category has an odd number of products I add one empty cell only in the UI so the last card does not stretch
+- removed src/data/categories.ts and src/data/products.ts, everything comes from Supabase now
+- ADD still only shows the alert

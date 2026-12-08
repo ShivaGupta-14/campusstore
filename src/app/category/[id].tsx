@@ -1,27 +1,122 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { supabase } from '../../../utils/supabase';
 import ProductCard from '../../components/ProductCard';
-import { categories } from '../../data/categories';
-import { Product, products } from '../../data/products';
+import { Category } from '../../types/category';
+import { Product } from '../../types/product';
+
+type GridItem = {
+  key: string;
+  product: Product | null;
+};
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const category = categories.find((item) => item.id === id);
+  const [category, setCategory] = useState<Category | null>(null);
+  const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // only the products of this category
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  useEffect(() => {
+    let active = true;
+
+    setLoading(true);
+    setError('');
+    setCategory(null);
+    setCategoryProducts([]);
+
+    async function loadCategory() {
+      if (!supabase) {
+        setError('Supabase is not set up. Add the url and key in the .env file.');
+        setLoading(false);
+        return;
+      }
+
+      if (!id || !/^\d+$/.test(id)) {
+        setLoading(false);
+        return;
+      }
+
+      const [categoryResult, productResult] = await Promise.all([
+        supabase.from('category').select('id,name,image').eq('id', id).maybeSingle(),
+        supabase
+          .from('products')
+          .select('id,name,image,category_id,quantity,price')
+          .eq('category_id', id)
+          .order('id'),
+      ]);
+
+      if (!active) return;
+
+      if (categoryResult.error) {
+        setError('Could not load category: ' + categoryResult.error.message);
+      } else if (productResult.error) {
+        setError('Could not load products: ' + productResult.error.message);
+      } else {
+        const row = categoryResult.data;
+        if (row) {
+          setCategory({ id: String(row.id), name: row.name, image: row.image });
+        }
+
+        const list = (productResult.data ?? []).map((item) => ({
+          id: String(item.id),
+          name: item.name,
+          image: item.image,
+          category_id: String(item.category_id),
+          quantity: item.quantity,
+          price: Number(item.price),
+        }));
+        setCategoryProducts(list);
+      }
+      setLoading(false);
+    }
+
+    loadCategory();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   const handleAdd = (product: Product) => {
     Alert.alert('Coming soon', product.name + ' cannot be added yet. Cart is coming soon!');
   };
 
-  // wrong id in the route
+  const gridItems: GridItem[] = categoryProducts.map((product) => ({
+    key: 'product-' + product.id,
+    product: product,
+  }));
+  if (gridItems.length % 2 !== 0) {
+    gridItems.push({ key: 'empty-cell', product: null });
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <Stack.Screen options={{ title: 'Loading...' }} />
+        <ActivityIndicator size="large" color="#1f4e3d" />
+        <Text style={styles.messageText}>Loading products...</Text>
+      </View>
+    );
+  }
+
+  if (error !== '') {
+    return (
+      <View style={styles.center}>
+        <Stack.Screen options={{ title: 'Error' }} />
+        <Text style={styles.errorTitle}>Something went wrong</Text>
+        <Text style={styles.messageText}>{error}</Text>
+      </View>
+    );
+  }
+
   if (!category) {
     return (
-      <View style={styles.notFound}>
+      <View style={[styles.center, styles.notFound]}>
         <Stack.Screen options={{ title: 'Not found' }} />
         <Text style={styles.bigIcon}>?</Text>
         <Text style={styles.notFoundTitle}>Category not found</Text>
@@ -37,9 +132,13 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       <FlatList
-        data={categoryProducts}
-        renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
-        keyExtractor={(item) => item.id}
+        data={gridItems}
+        renderItem={({ item }) => (
+          <View style={styles.cell}>
+            {item.product && <ProductCard product={item.product} onAdd={handleAdd} />}
+          </View>
+        )}
+        keyExtractor={(item) => item.key}
         numColumns={2}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.listContent}
@@ -74,8 +173,12 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   row: {
-    justifyContent: 'space-between',
+    gap: 12,
     marginBottom: 12,
+  },
+  cell: {
+    flex: 1,
+    minWidth: 0,
   },
   header: {
     marginBottom: 16,
@@ -104,11 +207,20 @@ const styles = StyleSheet.create({
     color: '#1f4e3d',
     marginBottom: 6,
   },
-  notFound: {
+  center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+    backgroundColor: '#fdf8ef',
+  },
+  errorTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#b3261e',
+    marginBottom: 8,
+  },
+  notFound: {
     backgroundColor: '#fff4f2',
   },
   bigIcon: {
@@ -128,5 +240,6 @@ const styles = StyleSheet.create({
     color: '#555555',
     textAlign: 'center',
     lineHeight: 20,
+    marginTop: 6,
   },
 });

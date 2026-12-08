@@ -1,6 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Product } from '../data/products';
+import { Product } from '../types/product';
 
 type Props = {
   product: Product;
@@ -34,7 +34,6 @@ export default function ProductCard({ product, onAdd }: Props) {
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    maxWidth: '48%',
     backgroundColor: '#ffffff',
     borderRadius: 12,
     overflow: 'hidden',
